@@ -1,0 +1,51 @@
+<div class="container">
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <div class="container">
+                <div class="col-sm-4 col-md-4 col-lg-4 mb-4">
+                    <label>marques </label>
+                    <select class="form-control form-control-lg" id="idmarque" name="idmarque" [(ngModel)]="idmarque"
+                        (change)="onChange()">
+                        @for(marque of marques;track marque.idmarque)
+                        {
+                        <option value="{{marque.idmarque}}"> {{marque.nommarque}} </option>
+                        }
+                    </select>
+                </div>
+
+                <table class="table table-striped">
+                    @if (voitures.length!=0) {
+                    <thead>
+                        <tr>
+                            <th>N</th>
+                            <th>Id</th>
+                            <th>Nom</th>
+                            <th>Prix</th>
+                            <th>Date Creation</th>
+                            <th>Marques</th>
+                        </tr>
+                    </thead>}
+                    @for(voiture of voitures;track voiture.idVoiture; let i=$index;let nbr=$count; let first=$first; let last=$last){
+
+                    <tbody>
+                        <tr>
+                            <td>{{i+1}}</td>
+                            <td>{{voiture.idVoiture}}</td>
+                            <td>{{voiture.nomVoiture}}</td>
+                            <td>{{voiture.prixVoiture}}</td>
+                            <td>{{voiture.dateCreation | date:'dd/MM/yyyy'}}</td>
+                            <td>{{voiture.nomMarque}}</td>
+                            @if (authService.isAdmin()){
+                                <td><a class="btn btn-danger" (click)="supprimervoiture(voiture)">Supprimer</a></td>
+                                <td><a class="btn btn-success" [routerLink]="['/updatevoiture',voiture.idVoiture]">Modifier</a></td>
+                            }
+                        </tr>
+                    </tbody>
+                    }
+                    @empty {<h1>Aucun voiture trouve !</h1>}
+                </table>
+
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,15 @@
+<form>
+    <div [hidden]="ajout"  >
+       <label>ID Marque</label>
+       <input type="text" [(ngModel)]="marque.idmarque" name="idmarque" class="form-control w-25">
+    </div>
+    <div>
+      <label>Nom Marque</label>
+     <input type="text" [(ngModel)]="marque.nommarque" name="nommarque" class="form-control" placeholder="Entrez un nom de Marque...">
+     </div>
+     <div class="mt-2">@if (authService.isAdmin()){
+       <button type="submit" [disabled]="!marque.nommarque" class="btn btn-success"     (click)="savemarque()" >{{ajout ? 'Ajouter' : 'Modifier'}}
+</button>}
+
+    </div>
+</form>

@@ -1,0 +1,93 @@
+<div class="container mt-4">
+  <div class="card">
+    <div class="card-header">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h5 class="card-title mb-1">Gestion des Voitures</h5>
+          <p class="text-muted mb-0 small">Liste complète du parc automobile</p>
+          @if (authService.isloggedIn) {
+            @if (authService.isAdmin()) {
+              <span class="badge bg-success mt-1">Admin ({{authService.loggedUser}})</span>
+            } @else {
+              <span class="badge bg-warning mt-1">Utilisateur ({{authService.loggedUser}})</span>
+            }
+          }
+        </div>
+        <span class="badge bg-light">{{sortedVoitures.length || 0}} véhicule(s)</span>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <div class="row g-3 align-items-end mb-3">
+        <div class="col-md-4">
+          <label class="form-label">Trier par</label>
+          <select class="form-select" [value]="sortField" (change)="changeSort($any($event.target).value)">
+            <option value="idVoiture">ID</option>
+            <option value="nomVoiture">Nom</option>
+            <option value="prixVoiture">Prix</option>
+            <option value="dateCreation">Date création</option>
+            <option value="nomMarque">Marque</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <div class="btn-group w-100">
+            <button type="button" class="btn btn-outline-secondary" [class.active]="sortDirection==='asc'" (click)="setSortDirection('asc')">Croissant</button>
+            <button type="button" class="btn btn-outline-secondary" [class.active]="sortDirection==='desc'" (click)="setSortDirection('desc')">Décroissant</button>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <button class="btn btn-outline-secondary w-100" (click)="resetSort()">Réinitialiser</button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th (click)="changeSort('idVoiture')" style="cursor:pointer">ID</th>
+              <th (click)="changeSort('nomVoiture')" style="cursor:pointer">Modèle</th>
+              <th (click)="changeSort('prixVoiture')" style="cursor:pointer">Prix</th>
+              <th (click)="changeSort('dateCreation')" style="cursor:pointer">Date Création</th>
+              <th (click)="changeSort('nomMarque')" style="cursor:pointer">Marque</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (sortedVoitures && sortedVoitures.length > 0) {
+              @for (voiture of sortedVoitures; track voiture.idVoiture) {
+                <tr>
+                  <td><span class="badge bg-secondary">{{voiture.idVoiture}}</span></td>
+                  <td class="fw-medium">{{voiture.nomVoiture}}</td>
+                  <td class="text-success fw-medium">{{voiture.prixVoiture | number:'1.2-2'}} €</td>
+                  <td class="text-muted">{{voiture.dateCreation | date:'dd/MM/yyyy'}}</td>
+                  <td>
+                    @if(voiture.nomMarque) {
+                      <span class="badge bg-light text-dark">{{voiture.nomMarque}}</span>
+                    } @else {
+                      <span class="badge bg-light text-muted">Non assignée</span>
+                    }
+                  </td>
+                  <td>
+                    @if (authService.isAdmin()) {
+                      <div class="btn-group btn-group-sm">
+                        <button class="btn btn-success" [routerLink]="['/updatevoiture', voiture.idVoiture]">Modifier</button>
+                        <button class="btn btn-danger" (click)="supprimerVoiture(voiture)">Supprimer</button>
+                      </div>
+                    }
+                  </td>
+                </tr>
+              }
+            } @else {
+              <tr>
+                <td colspan="6" class="text-center py-4">
+                  <h5>Aucune voiture trouvée</h5>
+                  <p class="text-muted">Commencez par ajouter des véhicules</p>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

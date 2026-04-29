@@ -1,0 +1,132 @@
+<div class="container mt-4">
+  <div class="card">
+    <div class="card-header">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h5 class="card-title mb-1">Gestion des Marques</h5>
+          <p class="text-muted mb-0 small">Liste complète des marques automobiles</p>
+        </div>
+        <span class="badge bg-light">
+          {{sortedMarques.length}} marque(s)
+        </span>
+      </div>
+    </div>
+    
+    <div class="card-body">
+      <!-- Formulaire d'ajout/mise à jour -->
+       <div class="row mb-4">
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header bg-light">
+              <h6 class="card-title mb-0">
+                {{ajout ? 'Ajouter une marque' : 'Modifier la marque'}}
+              </h6>
+            </div>
+            <div class="card-body">
+              <app-update-marque  
+                [marque]="updatedmarque"  
+                (marqueUpdated)="MarqueUpdated($event)"
+                [ajout]="ajout">
+              </app-update-marque>
+            </div>
+          </div>
+        </div>
+      
+        <!-- Contrôles de tri -->
+        <div class="col-md-6">
+          <div class="sort-controls">
+            <div class="row g-3 align-items-end">
+              <div class="col-md-8">
+                <label class="form-label">Trier par</label>
+                <select class="form-select" 
+                        [value]="sortField" 
+                        (change)="changeSort($any($event.target).value)">
+                  <option value="idmarque">ID</option>
+                  <option value="nommarque">Nom</option>
+                </select>
+              </div>
+              
+              <div class="col-md-4">
+                <label class="form-label">Ordre</label>
+                <div class="btn-group w-100" role="group">
+                  <button type="button" 
+                          class="btn btn-outline-secondary"
+                          [class.active]="sortDirection === 'asc'"
+                          (click)="setSortDirection('asc')">
+                    ↑
+                  </button>
+                  <button type="button" 
+                          class="btn btn-outline-secondary"
+                          [class.active]="sortDirection === 'desc'"
+                          (click)="setSortDirection('desc')">
+                    ↓
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Indicateur de tri discret -->
+            <div class="row mt-2" *ngIf="sortField">
+              <div class="col">
+                <div class="sort-indicator">
+                  Tri actuel: <strong>{{getSortFieldName()}}</strong> 
+                  ({{sortDirection === 'asc' ? 'croissant' : 'décroissant'}})
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tableau des marques -->
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr> 
+              <th class="sortable"
+                  [class.sorted-asc]="sortField === 'idmarque' && sortDirection === 'asc'"
+                  [class.sorted-desc]="sortField === 'idmarque' && sortDirection === 'desc'"
+                  (click)="changeSort('idmarque')">
+                ID
+              </th>
+              <th class="sortable"
+                  [class.sorted-asc]="sortField === 'nommarque' && sortDirection === 'asc'"
+                  [class.sorted-desc]="sortField === 'nommarque' && sortDirection === 'desc'"
+                  (click)="changeSort('nommarque')">
+                Nom Marque
+              </th>
+              @if(authService.isAdmin()){<th>Actions</th>}
+            </tr>
+          </thead>
+          <tbody>
+            @if (sortedMarques.length > 0) {
+              @for (marque of sortedMarques; track marque.idmarque) {
+                <tr>
+                  <td>
+                    <span class="badge bg-secondary">{{marque.idmarque}}</span>
+                  </td>
+                  <td class="fw-medium">{{marque.nommarque}}</td>
+                  <td>
+                    @if (authService.isAdmin()) {
+                    <button class="btn btn-success btn-sm" 
+                            (click)="updatemarque(marque)"
+                            title="Modifier cette marque">
+                      Éditer
+                    </button>}
+                  </td>
+                </tr>
+              }
+            } @else {
+              <tr>
+                <td colspan="3" class="empty-state">
+                  <h5>Aucune marque trouvée</h5>
+                  <p class="text-muted">Commencez par ajouter des marques</p>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
